@@ -5,6 +5,9 @@ points and writes a report. It also checks your resume against a role or job des
 
 **React · FastAPI · PostgreSQL / SQLite · Google Gemini · Docker**
 
+**Live demo: https://interview-prep-saurabh.vercel.app**. It runs on free hosting, so the first visit can take about a minute.
+Please don't enter private details: on Gemini's free tier, Google may use what you send.
+
 ![Report after an AI interview](docs/screenshots/report.png)
 
 It is honest about its scores: every result says whether AI or fixed rules produced it, and a failed AI request never turns
@@ -171,8 +174,8 @@ They need no API key and make no network calls: AI replies are simulated.
 
 - AI scores can be wrong. A small false claim inside a good answer is sometimes scored too kindly.
 - The free Gemini tier allows few requests and is sometimes overloaded.
-- There is no password reset, email verification or account deletion yet, and no public deployment.
-  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-before-the-public-can-sign-up) lists what a public launch needs.
+- There is no password reset, email verification or account deletion yet. The live site is a demo:
+  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-before-a-full-public-launch) lists what a full launch needs.
 
 More: [backend](backend/README.md) · [frontend](frontend/README.md) · [deployment](docs/DEPLOYMENT.md) · [demo guide](START_HERE.md)
 

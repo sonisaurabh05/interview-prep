@@ -1,7 +1,7 @@
 # Deployment
 
 The Docker setup runs the web app, API and PostgreSQL on one machine. It was built and tested locally on 2026-12-26.
-**It has not been deployed to a public server yet.** Sections marked *not tested* are guidance only.
+The [live demo](https://interview-prep-saurabh.vercel.app) uses separate free hosts instead: see section 3.
 
 ## 1. Try it on your computer
 
@@ -52,17 +52,31 @@ a real domain.*
 
 HTTPS is required: browsers only allow the microphone on secure pages.
 
-## 3. Separate hosting *(not tested)*
+## 3. Free hosting: the live demo
 
-| Part | Needs |
-|---|---|
-| **Frontend** on a static host | Build with `VITE_API_BASE_URL=https://api.example.com/api/v1 npm run build` and publish `dist/`. Send unknown paths to `index.html`. Copy the security headers from `frontend/nginx.conf`, and add the API's address to `connect-src`. |
-| **Backend** on a container host | Build `backend/Dockerfile`. Run `alembic upgrade head` before each release. Mount a persistent disk at `/data/uploads`, or uploads vanish at every restart. Run one instance only. Allow requests of 200 seconds. |
-| **Database** | A managed PostgreSQL. Change its address from `postgres://` to `postgresql+psycopg://`. |
+| Part | Where | Settings |
+|---|---|---|
+| **Frontend** | Vercel, Hobby plan | `frontend/vercel.json`: security headers and the API's address, which appears there twice |
+| **Backend** | Render, free Docker service in Singapore | Root directory `backend`, health check `/api/v1/health`. The container updates the database when it starts. |
+| **Database** | Neon, free plan in Singapore | Use its address with `postgresql+psycopg://` instead of `postgresql://` |
 
-Backend settings: `DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGINS=https://your-frontend`, `AI_PROVIDER`, `GEMINI_API_KEY`.
-Set `FORWARDED_ALLOW_IPS` to the host's proxy address. `*` is safe only if that proxy replaces `X-Forwarded-For`:
-otherwise anyone can avoid the sign-in limit.
+Settings on Render: `DATABASE_URL`, `JWT_SECRET_KEY`, `GEMINI_API_KEY`, `AI_PROVIDER=gemini`, `PORT=8000`,
+`CORS_ORIGINS=https://interview-prep-saurabh.vercel.app` and `CLIENT_IP_HEADER=CF-Connecting-IP`. Without the last one, all visitors
+share one sign-in limit.
+
+**Publish a change.** Pushing to GitHub does not update the live site by itself:
+
+```bash
+render deploys create SERVICE_ID          # backend. The ID is in the address of its Render page.
+cd frontend && npx vercel deploy --prod   # website
+```
+
+**Limits of the free plans**, as listed on 2026-12-26:
+
+- Render stops the server after 15 minutes without visitors. Waking it takes about a minute, and the site says so.
+- Uploaded resumes and recordings are lost whenever the server restarts. Accounts, answers, scores and reports are kept.
+- Render allows 750 hours a month for all free services together. Neon allows about 400 hours at the smallest size.
+  Do not use a service that keeps the server awake: its health check also keeps the database running.
 
 ## 4. Backups
 
@@ -85,7 +99,7 @@ Backups contain resumes. Store them encrypted, away from the server, and never i
 
 Back up first. Then `git pull` and `docker compose --env-file .env.docker up -d --build`.
 
-## 6. Before the public can sign up
+## 6. Before a full public launch
 
 These are **not built or not decided yet**:
 
