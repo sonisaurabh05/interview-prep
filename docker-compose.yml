@@ -1,0 +1,63 @@
+# The whole product on one machine: web app, API and PostgreSQL. See docs/DEPLOYMENT.md.
+#   cp .env.docker.example .env.docker      then fill it in
+#   docker compose --env-file .env.docker up -d --build
+name: interview-prep
+
+x-api: &api
+  build: ./backend
+  image: interview-prep-api
+  environment:
+    DATABASE_URL: postgresql+psycopg://interview:${POSTGRES_PASSWORD:?set it in .env.docker}@db:5432/interview_prep
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:?set it in .env.docker}
+    CORS_ORIGINS: ""            # the web app and API share one origin
+    FORWARDED_ALLOW_IPS: "*"    # safe here only because nothing but the web container can reach the API
+    AI_PROVIDER: ${AI_PROVIDER:-gemini}
+    GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    AI_FREE_TIER_ONLY: "true"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: interview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env.docker}
+      POSTGRES_DB: interview_prep
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interview -d interview_prep"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    <<: *api
+    command: ["alembic", "upgrade", "head"]
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *api
+    volumes: [uploads:/data/uploads]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: interview-prep-web
+    environment:
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-127.0.0.1}
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]   # this computer only: put HTTPS in front before opening it up
+    depends_on:
+      api: { condition: service_healthy, restart: true }
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  db:
+  uploads:

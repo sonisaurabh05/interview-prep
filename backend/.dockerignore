@@ -1,0 +1,10 @@
+# Only what the image needs. Secrets, databases and uploads must never get in.
+*
+!requirements.txt
+!requirements-postgres.txt
+!alembic.ini
+!check_ai.py
+!migrations
+!app
+**/__pycache__
+**/*.pyc

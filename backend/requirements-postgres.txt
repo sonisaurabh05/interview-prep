@@ -1,0 +1,3 @@
+# For production with PostgreSQL. Local development with SQLite does not need it.
+-r requirements.txt
+psycopg[binary]==3.3.11

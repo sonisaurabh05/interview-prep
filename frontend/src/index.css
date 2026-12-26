@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --page: 250 250 249;
+  --surface: 255 255 255;
+  --sunken: 243 243 241;
+  --line: 228 228 224;
+  --line-strong: 140 141 136;
+  --ink: 24 26 29;
+  --ink-2: 76 80 87;
+  --ink-3: 104 108 115;
+  --accent: 29 91 209;
+  --accent-hover: 22 74 176;
+  --accent-soft: 232 239 252;
+  --good: 22 112 66;
+  --good-soft: 228 244 234;
+  --warn: 146 84 0;
+  --warn-soft: 253 241 219;
+  --bad: 185 45 36;
+  --bad-soft: 253 235 232;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: 17 18 20;
+  --surface: 24 26 29;
+  --sunken: 34 36 40;
+  --line: 46 49 54;
+  --line-strong: 116 121 130;
+  --ink: 237 238 240;
+  --ink-2: 180 184 191;
+  --ink-3: 146 151 160;
+  --accent: 122 167 255;
+  --accent-hover: 153 188 255;
+  --accent-soft: 31 44 71;
+  --good: 98 198 144;
+  --good-soft: 22 48 35;
+  --warn: 232 176 88;
+  --warn-soft: 56 42 18;
+  --bad: 245 139 129;
+  --bad-soft: 64 29 26;
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans text-sm antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
+}
+
+@layer components {
+  .control {
+    @apply w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-3;
+  }
+  .link { @apply rounded font-medium text-accent hover:underline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,37 @@
+# Secrets. Only the examples are shared.
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.pem
+*.key
+
+# Databases and personal data
+*.db
+*.db-*
+*.db.*
+*.sqlite*
+*.sql.gz
+*.dump
+uploads/
+*.pdf
+*.docx
+*.tar
+*.tar.gz
+
+# Dependencies, builds and caches
+venv/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.log
+
+# Computer and editor files
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
