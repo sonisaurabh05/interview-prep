@@ -25,7 +25,8 @@ class RateLimit:
     def __call__(self, request: Request) -> None:
         if not get_settings().rate_limit_enabled:
             return
-        key = request.client.host if request.client else "unknown"
+        header = get_settings().client_ip_header
+        key = (header and request.headers.get(header)) or (request.client.host if request.client else "unknown")
         now = time.monotonic()
         with self._lock:
             if key not in self._hits and len(self._hits) >= MAX_TRACKED_CLIENTS:

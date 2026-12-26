@@ -25,6 +25,7 @@ Run the tests with `python -m pytest`. They use a temporary SQLite database. To 
 | `MAX_RESUME_MB`, `MAX_AUDIO_MB` | `5`, `15` | Upload limits |
 | `ACCESS_TOKEN_MINUTES`, `REFRESH_TOKEN_DAYS` | `30`, `30` | Token lifetimes. The web app renews the access token by itself. |
 | `RATE_LIMIT_ENABLED` | `true` | Per address and minute: 10 sign-ins, 10 sign-ups, 10 password checks, 20 resume uploads. Counted per process. |
+| `CLIENT_IP_HEADER` | empty | Header in which the host puts the visitor's address, for the limits above. Use only one the host always overwrites. |
 | `LOG_LEVEL`, `LOG_JSON` | `INFO`, `false` | Logging |
 | `AI_...` | | See [AI](#ai) |
 

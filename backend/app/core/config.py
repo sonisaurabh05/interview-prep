@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173"
     rate_limit_enabled: bool = True
+    # Where the host puts the visitor's address, such as CF-Connecting-IP on Render. Only name a header that the host
+    # always overwrites: with any other, visitors can choose their address and avoid the limits.
+    client_ip_header: str = ""
 
     upload_dir: Path = BACKEND_DIR / "uploads"
     max_resume_mb: int = 5

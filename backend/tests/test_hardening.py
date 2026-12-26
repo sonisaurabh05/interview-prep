@@ -102,3 +102,19 @@ def test_an_unsubmitted_draft_does_not_block_the_report(client, auth, ai, start,
     client.put(f"{URL}/{interview['id']}/questions/{interview['questions'][-1]['id']}/answer", headers=auth, json={"answer_text": "half a thought"})
     result = complete(client, auth, interview).json()["interview"]
     assert result["overall_score"] == 80 and result["report"] and len(result["questions"]) == 1
+
+
+def test_limits_can_count_visitors_by_the_hosts_address_header(client, monkeypatch):
+    from app.core.config import get_settings
+    monkeypatch.setattr(get_settings(), "rate_limit_enabled", True)
+
+    def codes(address, times):
+        return [client.post("/api/v1/auth/login", json={"email": "a@example.com", "password": "b"},
+                            headers={"CF-Connecting-IP": address}).status_code for _ in range(times)]
+
+    monkeypatch.setattr(get_settings(), "client_ip_header", "CF-Connecting-IP")
+    assert codes("203.0.113.1", 11) == [401] * 10 + [429]
+    assert codes("203.0.113.2", 1) == [401]  # another visitor is not blocked
+    # Without the setting the header is only something a visitor claims.
+    monkeypatch.setattr(get_settings(), "client_ip_header", "")
+    assert codes("203.0.113.3", 11)[-1] == 429
