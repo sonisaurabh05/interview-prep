@@ -35,11 +35,11 @@ export function tokenUser(token) {
 let onExpired = () => {}
 export const setSessionExpiredHandler = (handler) => { onExpired = handler }
 
-async function send(path, { method = 'GET', json, form, timeout = form ? 180_000 : 30_000 } = {}, token) {
+async function send(path, { method = 'GET', json, form, timeout = form ? 180_000 : 90_000 } = {}, token) {
   const headers = {}
   if (token) headers.Authorization = `Bearer ${token}`
   if (json !== undefined) headers['Content-Type'] = 'application/json'
-  // Uploads and AI requests may be slow. Anything else that takes this long is not going to answer.
+  // Uploads and AI requests may be slow. A free host needs up to a minute to wake the server for anything else.
   const signal = AbortSignal.timeout?.(timeout)
   try {
     return await fetch(API_BASE_URL + path, {

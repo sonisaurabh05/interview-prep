@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import ServerWaking from './components/ServerWaking'
 import { Button, ErrorState, PageSkeleton } from './components/ui'
 import { useSession } from './context/session'
 import AppLayout from './layouts/AppLayout'
@@ -62,7 +63,8 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  return (
+  return (<>
+    <ServerWaking />
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route element={<GuestOnly />}>
@@ -85,5 +87,5 @@ export default function App() {
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
-  )
+  </>)
 }
